@@ -1,0 +1,20 @@
+import { store } from '../core/store.js';
+import { audio } from '../services/audio.js';
+import { el } from '../core/ui.js';
+export default {
+  title: 'Settings',
+  mount(root) {
+    const s = store.get().settings;
+    const sound = el('input', { type: 'checkbox', id: 'snd', checked: s.sound, onchange: (e) => { store.update((st) => { st.settings.sound = e.target.checked; }); audio.play('click'); } });
+    const vol = el('input', { type: 'range', id: 'vol', min: 0, max: 1, step: 0.05, value: s.volume, oninput: (e) => store.update((st) => { st.settings.volume = +e.target.value; }), onchange: () => audio.play('win') });
+    const mo = el('input', { type: 'checkbox', id: 'mo', checked: s.reduceMotion, onchange: (e) => store.update((st) => { st.settings.reduceMotion = e.target.checked; document.documentElement.classList.toggle('reduce', e.target.checked); }) });
+    const reset = el('button', { class: 'btn danger', onclick() {
+      if (reset.dataset.arm) { store.reset(); location.hash = '#/home'; location.reload(); return; }
+      reset.dataset.arm = 1; reset.textContent = 'Click again to erase all local data';
+    } }, 'Reset local data');
+    root.append(el('h1', {}, 'Settings'), el('div', { class: 'card form' },
+      el('label', { for: 'snd' }, 'Sound effects'), sound,
+      el('label', { for: 'vol' }, 'Volume'), vol,
+      el('label', { for: 'mo' }, 'Reduce motion'), mo, reset));
+  },
+};
