@@ -13,7 +13,7 @@ const pages = { home, games, leaderboard, profile, settings };
 const view = document.getElementById('view');
 let cleanup = null, token = 0;
 
-const renderWallet = () => { document.getElementById('wallet').textContent = `${fmt(wallet.balance())} pts`; };
+const renderWallet = () => { document.getElementById('wallet').textContent = `${fmt(wallet.balance())} পয়েন্ট`; };
 store.subscribe(renderWallet); renderWallet();
 document.documentElement.classList.toggle('reduce', store.get().settings.reduceMotion);
 
@@ -40,8 +40,8 @@ async function route() {
       cleanup = (await p.mount(view)) ?? null;
     }
   } catch (err) { // a failing game/page shows an error panel; the rest of the app keeps working
-    console.error(err); view.replaceChildren(el('div', { class: 'card' }, el('h1', {}, 'Something went wrong'),
-      el('p', {}, 'This section could not load. The rest of NEXORA still works.'), el('a', { class: 'btn', href: '#/home' }, 'Back to home')));
+    console.error(err); view.replaceChildren(el('div', { class: 'card' }, el('h1', {}, 'কিছু একটা ভুল হয়েছে'),
+      el('p', {}, 'এই অংশটি খোলা যায়নি। NEXORA-র বাকি সব ঠিকঠাক চলছে।'), el('a', { class: 'btn', href: '#/home' }, 'হোমে ফিরুন')));
   }
   view.focus({ preventScroll: true });
 }

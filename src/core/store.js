@@ -2,7 +2,7 @@
 // account/backend layer can replace this file without touching games.
 const KEY = 'nexora.v1';
 const defaults = () => ({
-  profile: { name: 'Player', joined: Date.now() },
+  profile: { name: 'খেলোয়াড়', joined: Date.now() },
   wallet: { balance: 1000, ledger: [] },
   settings: { sound: true, volume: 0.6, reduceMotion: false },
   games: {},   // per-game private data: games[gameId] = {...}

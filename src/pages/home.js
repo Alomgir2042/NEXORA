@@ -1,19 +1,20 @@
 import { games } from '../games/registry.js';
 import { el } from '../core/ui.js';
+import { faceSVG, jokerSVG } from '../core/cardart.js';
 import { gameCard } from './games.js';
 export default {
-  title: 'Home',
+  title: 'হোম',
   mount(root) {
     const g = games[0];
+    const fan = [faceSVG('A', 'spade'), faceSVG('K', 'heart'), faceSVG('Q', 'diamond'), jokerSVG()].map((svg, i) => { const d = el('span', { class: `fan f${i}` }); d.innerHTML = svg; return d; });
     root.append(
       el('section', { class: 'hero' },
         el('div', {},
-          el('h1', {}, 'Play the table. Keep the points.'),
-          el('p', { class: 'lede' }, 'NEXORA is a collection of arcade games played with virtual points. Nothing here costs or pays real money.'),
-          el('a', { class: 'btn primary', href: `#/play/${g.id}` }, `Play ${g.title}`)),
-        el('div', { class: 'hero-cards', 'aria-hidden': 'true' },
-          ...['♠', '♥', '♛', '✦'].map((s, i) => el('span', { class: `fan f${i}` }, s)))),
-      el('h2', {}, 'Game lobby'),
+          el('h1', {}, 'তাসের টেবিলে খেলুন, পয়েন্ট জমান'),
+          el('p', { class: 'lede' }, 'NEXORA একটি আর্কেড গেমের সংগ্রহ, যেখানে খেলা হয় ভার্চুয়াল পয়েন্টে। এখানে আসল টাকা লাগে না, জেতাও যায় না।'),
+          el('a', { class: 'btn primary big', href: `#/play/${g.id}` }, `${g.title} খেলুন`)),
+        el('div', { class: 'hero-cards', 'aria-hidden': 'true' }, fan)),
+      el('h2', {}, 'গেম লবি'),
       el('div', { class: 'grid' }, games.map(gameCard)));
   },
 };

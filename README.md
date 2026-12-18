@@ -1,14 +1,14 @@
-# NEXORA
-One app, many games, virtual points only.
+# NEXORA (নেক্সোরা)
+একটি অ্যাপে অনেক গেম। শুধু ভার্চুয়াল পয়েন্ট, আসল টাকা নয়।
 
-## Run locally
-    npm install      # only needed for tests (jsdom)
-    npm start        # http://localhost:8080
-(No Node? `python3 -m http.server 8080` in this folder also works.) Do not open index.html via file://, modules need a server.
-    npm test
+## লোকালি চালানোর নিয়ম
+    npm start        # তারপর ব্রাউজারে http://localhost:8080 খুলুন
+    npm install && npm test   # (ঐচ্ছিক) টেস্ট চালান
+Node না থাকলে ফোল্ডারে `python3 -m http.server 8080` দিলেও চলবে। `index.html` সরাসরি ডাবল-ক্লিক করে খুলবেন না, সার্ভার লাগবে।
+ইন্টারনেট থাকলে বাংলা ফন্ট (Hind Siliguri) লোড হয়; না থাকলে সিস্টেমের বাংলা ফন্ট ব্যবহার হয়।
 
-## Add a new game
-1. Create `src/games/<id>/` with `index.js` exporting `mount(container, ctx)` that returns an optional cleanup function. `ctx` = `{ wallet, audio, store, gameId, data }`. Keep logic in a pure `engine.js`, styles in the game's own CSS.
-2. Add one entry to `src/games/registry.js` (`id, title, tagline, glyphs, accent, load: () => import('./<id>/index.js')`).
-3. It appears in the lobby and at `#/play/<id>`. Persist game data in `ctx.data` (isolated per game). Never import from another game.
-Use `wallet.debit/credit` for points. Virtual points only.
+## নতুন গেম যোগ করার নিয়ম
+1. `src/games/<id>/` ফোল্ডারে `index.js` বানান, যা `mount(container, ctx)` এক্সপোর্ট করে (চাইলে ক্লিনআপ ফাংশন রিটার্ন করবে)। `ctx` = `{ wallet, audio, store, gameId, data }`। নিয়মকানুন আলাদা `engine.js`-এ রাখুন।
+2. `src/games/registry.js`-এ একটি এন্ট্রি যোগ করুন।
+3. গেমটি লবিতে ও `#/play/<id>`-এ দেখা যাবে। গেমের তথ্য রাখুন `ctx.data`-তে। এক গেম থেকে অন্য গেম ইমপোর্ট করবেন না।
+তাসের ছবি লাগলে `src/core/cardart.js` থেকে নিন।
