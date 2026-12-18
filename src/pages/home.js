@@ -1,12 +1,12 @@
 import { games } from '../games/registry.js';
 import { el } from '../core/ui.js';
-import { faceSVG, jokerSVG } from '../core/cardart.js';
+import { cardImg } from '../core/cardimg.js';
 import { gameCard } from './games.js';
 export default {
   title: 'হোম',
   mount(root) {
     const g = games[0];
-    const fan = [faceSVG('A', 'spade'), faceSVG('K', 'heart'), faceSVG('Q', 'diamond'), jokerSVG()].map((svg, i) => { const d = el('span', { class: `fan f${i}` }); d.innerHTML = svg; return d; });
+    const fan = [cardImg('A', 'spade'), cardImg('K', 'heart'), cardImg('Q', 'diamond'), cardImg('J', 'club')].map((svg, i) => { const d = el('span', { class: `fan f${i}` }); d.innerHTML = svg; return d; });
     root.append(
       el('section', { class: 'hero' },
         el('div', {},
