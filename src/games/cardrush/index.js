@@ -113,20 +113,28 @@ export function mount(root, ctx) {
   document.addEventListener('keydown', keyHandler);
   const unsub = store.subscribe(() => sync());
 
+  const sheet = (title, ...kids) => { const sh = el('div', { class: 'sheet', hidden: true }, el('div', { class: 'sheet-box' },
+    el('div', { class: 'sheet-head' }, el('h2', {}, title), el('button', { class: 'btn', type: 'button', onclick: () => { sh.hidden = true; } }, 'বন্ধ করুন')), ...kids)); return sh; };
+  const rulesSheet = sheet('কীভাবে জিতবেন',
+    el('p', {}, 'পাশাপাশি (ওপর-নিচ বা ডান-বাম) ৪টি বা তার বেশি একই তাস থাকলে জয়। জেতা তাসগুলো ফেটে যায়, ওপর থেকে নতুন তাস পড়ে, আর পরপর জিতলে মাল্টিপ্লায়ার ×১ → ×২ → ×৩ → ×৫ হয়। যেকোনো জায়গায় ৩টি স্ক্যাটার পড়লে ৮টি ফ্রি স্পিন পাবেন, যেখানে মাল্টিপ্লায়ার শুরু ×২ থেকে ×৮ পর্যন্ত।'), pay,
+    el('p', { class: 'muted' }, 'শুধু ভার্চুয়াল পয়েন্ট। স্পেস চেপেও স্পিন করা যায়।'));
+  const histSheet = sheet('আগের রাউন্ডগুলো', histBox);
+  const openSheet = (sh) => { rulesSheet.hidden = true; histSheet.hidden = true; sh.hidden = false; };
+  document.body.classList.add('cr-playing'); // one-screen mobile layout (see cardrush.css)
+
   root.append(el('div', { class: 'cr' },
-    el('div', { class: 'cr-head' }, el('h1', {}, 'কার্ডরাশ ৫×৫'), el('a', { class: 'btn', href: '#/games' }, 'সব গেম')),
     el('div', { class: 'cab' },
-      ladderBar, el('div', { class: 'arches', 'aria-hidden': 'true' }, ...Array.from({ length: 5 }, () => el('i'))),
-      el('div', { class: 'stage' }, board, combo), freeBar,
+      el('div', { class: 'toprow' }, el('a', { class: 'back', href: '#/games', 'aria-label': 'সব গেম' }, '←'), ladderBar),
+      el('div', { class: 'stage' }, el('div', { class: 'boardwrap' }, board, combo, freeBar)),
+      banner,
       el('div', { class: 'deck' },
         el('div', { class: 'bet' }, el('span', {}, 'বাজি'), el('div', { class: 'bet-row' }, minus, betEl, plus)),
         spinBtn,
         el('div', { class: 'winbox' }, el('span', {}, 'জয়'), winEl)),
-      el('div', { class: 'foot-row' }, el('div', {}, el('span', {}, 'পয়েন্ট '), balEl), turboBtn, refillBtn),
-      banner),
-    el('details', { class: 'rules' }, el('summary', {}, 'কীভাবে জিতবেন'),
-      el('p', {}, 'পাশাপাশি (ওপর-নিচ বা ডান-বাম) ৪টি বা তার বেশি একই তাস থাকলে জয়। জেতা তাসগুলো ফেটে যায়, ওপর থেকে নতুন তাস পড়ে, আর পরপর জিতলে মাল্টিপ্লায়ার ×১ → ×২ → ×৩ → ×৫ হয়। যেকোনো জায়গায় ৩টি স্ক্যাটার পড়লে ৮টি ফ্রি স্পিন পাবেন, যেখানে মাল্টিপ্লায়ার শুরু ×২ থেকে ×৮ পর্যন্ত।'), pay),
-    el('h2', {}, 'আগের রাউন্ডগুলো'), histBox, el('p', { class: 'muted' }, 'শুধু ভার্চুয়াল পয়েন্ট। স্পেস চেপেও স্পিন করা যায়।')));
+      el('div', { class: 'foot-row' }, el('div', { class: 'pts' }, el('span', {}, 'পয়েন্ট '), balEl), turboBtn,
+        el('button', { class: 'chip', type: 'button', onclick: () => openSheet(rulesSheet) }, 'নিয়ম'),
+        el('button', { class: 'chip', type: 'button', onclick: () => openSheet(histSheet) }, 'ইতিহাস'), refillBtn)),
+    rulesSheet, histSheet));
   setLadder(-1, false); sync(); renderHistory();
-  return () => { alive = false; document.removeEventListener('keydown', keyHandler); unsub(); };
+  return () => { alive = false; document.body.classList.remove('cr-playing'); document.removeEventListener('keydown', keyHandler); unsub(); };
 }
