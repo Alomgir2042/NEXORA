@@ -1,7 +1,7 @@
 // Virtual points wallet. VIRTUAL ONLY: no payments, deposits or withdrawals exist
 // or are planned for this phase. Future accounts can swap the storage behind this API.
 import { store } from '../core/store.js';
-export const START_POINTS = 1000;
+export const START_POINTS = 10000;
 export const wallet = {
   balance: () => store.get().wallet.balance,
   canAfford: (n) => store.get().wallet.balance >= n,
@@ -16,7 +16,7 @@ export const wallet = {
     return true;
   },
   refill() { // free virtual top-up, only when nearly out
-    if (wallet.balance() >= 10) return false;
+    if (wallet.balance() >= 100) return false;
     store.update((s) => { s.wallet.balance = START_POINTS; log(s, START_POINTS, 'free refill'); });
     return true;
   },

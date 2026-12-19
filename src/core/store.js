@@ -3,7 +3,7 @@
 const KEY = 'nexora.v1';
 const defaults = () => ({
   profile: { name: 'খেলোয়াড়', joined: Date.now() },
-  wallet: { balance: 1000, ledger: [] },
+  wallet: { balance: 10000, ledger: [] },
   settings: { sound: true, volume: 0.6, reduceMotion: false },
   games: {},   // per-game private data: games[gameId] = {...}
   scores: [],  // [{game, points, at}]

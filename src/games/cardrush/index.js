@@ -1,5 +1,5 @@
 // কার্ডরাশ ৫×৫: UI module. Talks to the app only through the `ctx` it is given.
-import { SIZE, STAKES, SYMBOLS, LADDER, FREE_LADDER, playRound, randomCell } from './engine.js';
+import { ROWS, COLS, STAKES, PAY, LADDER, FREE_LADDER, playRound, randomCell } from './engine.js';
 import { el, fmt } from '../../core/ui.js';
 import { tileSVG } from './tiles.js';
 
@@ -13,13 +13,13 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export function mount(root, ctx) {
   const { wallet, audio, store, data } = ctx;
   data.history ??= []; data.rounds ??= 0; data.stake = STAKES.includes(data.stake) ? data.stake : STAKES[0];
-  let busy = false, alive = true, turbo = false, freeLeft = 0, grid = Array.from({ length: SIZE }, () => Array.from({ length: SIZE }, () => randomCell()));
+  let busy = false, alive = true, turbo = false, freeLeft = 0, grid = Array.from({ length: ROWS }, () => Array.from({ length: COLS }, (_, c) => randomCell(Math.random, c)));
   const fast = () => turbo || store.get().settings.reduceMotion;
   const T = (n, f = 0.15) => wait(fast() ? Math.max(30, n * f) : n);
 
-  const cells = Array.from({ length: SIZE }, () => Array(SIZE));
-  const cols = Array.from({ length: SIZE }, (_, c) => el('div', { class: 'reel' }, Array.from({ length: SIZE }, (_, r) => (cells[r][c] = el('div', { class: 'cell' })))));
-  const paint = (r, c, cell, land = false) => { const n = cells[r][c]; n.className = 'cell'; n.dataset.sym = cell.s; n.innerHTML = tileSVG(cell.s); if (land) { n.style.animationDelay = `${r * 25}ms`; n.classList.add('land'); } else n.style.animationDelay = ''; };
+  const cells = Array.from({ length: ROWS }, () => Array(COLS));
+  const cols = Array.from({ length: COLS }, (_, c) => el('div', { class: 'reel' }, Array.from({ length: ROWS }, (_, r) => (cells[r][c] = el('div', { class: 'cell' })))));
+  const paint = (r, c, cell, land = false) => { const n = cells[r][c]; n.className = cell.g ? 'cell golden' : 'cell'; n.dataset.sym = cell.s; n.innerHTML = tileSVG(cell.s); if (land) { n.style.animationDelay = `${r * 30}ms`; n.classList.add('land'); } else n.style.animationDelay = ''; };
   const paintAll = (g, land) => g.forEach((row, r) => row.forEach((cell, c) => paint(r, c, cell, land)));
   paintAll(grid);
 
@@ -38,7 +38,7 @@ export function mount(root, ctx) {
   const histBox = el('ol', { class: 'history' });
   const pay = el('ul', { class: 'paytable' }, ['ace', 'king', 'queen', 'jack', 'heart', 'diamond', 'spade', 'club'].map((k) => {
     const li = el('li', {}); const m = el('span', { class: 'mini' }); m.innerHTML = tileSVG(k);
-    li.append(m, el('span', {}, `${NAME[k]}: ৪টিতে ${fmt(+(SYMBOLS[k].pay * 2).toFixed(2))} গুণ বাজি`)); return li;
+    li.append(m, el('span', {}, `${NAME[k]}: ৩টি ×${fmt(PAY[k][0])}, ৪টি ×${fmt(PAY[k][1])}, ৫টি ×${fmt(PAY[k][2])}`)); return li;
   }));
 
   function bump(d) { if (busy) return; const i = STAKES.indexOf(data.stake) + d; if (i < 0 || i >= STAKES.length) return; data.stake = STAKES[i]; store.update(() => {}); sync(); }
@@ -50,8 +50,8 @@ export function mount(root, ctx) {
     balEl.textContent = fmt(wallet.balance()); betEl.textContent = fmt(data.stake);
     const i = STAKES.indexOf(data.stake); minus.disabled = busy || i === 0; plus.disabled = busy || i === STAKES.length - 1;
     const poor = !wallet.canAfford(data.stake);
-    spinBtn.disabled = busy || poor; refillBtn.hidden = wallet.balance() >= 10;
-    if (poor && wallet.balance() >= 10 && !busy) banner.textContent = 'এই বাজির জন্য পয়েন্ট যথেষ্ট নয়। কম বাজি বেছে নিন।';
+    spinBtn.disabled = busy || poor; refillBtn.hidden = wallet.balance() >= STAKES[0];
+    if (poor && wallet.balance() >= STAKES[0] && !busy) banner.textContent = 'এই বাজির জন্য পয়েন্ট যথেষ্ট নয়। কম বাজি বেছে নিন।';
   }
   function renderHistory() {
     histBox.replaceChildren(...(data.history.length ? data.history.map((h) => el('li', { class: h.total > h.stake ? 'up' : h.total ? 'even' : 'down' },
@@ -75,10 +75,10 @@ export function mount(root, ctx) {
     winEl.textContent = fmt(0); board.classList.remove('dimmed'); setLadder(-1, free); audio.play('spin');
     banner.textContent = free ? `ফ্রি স্পিন চলছে… (বাকি ${fmt(freeLeft)}টি)` : 'ঘুরছে…';
     cols.forEach((c) => c.classList.add('spinning'));
-    const tick = setInterval(() => { for (let c = 0; c < SIZE; c++) if (cols[c].classList.contains('spinning')) for (let r = 0; r < SIZE; r++) paint(r, c, randomCell()); }, 80);
-    for (let c = 0; c < SIZE && alive; c++) {
+    const tick = setInterval(() => { for (let c = 0; c < COLS; c++) if (cols[c].classList.contains('spinning')) for (let r = 0; r < ROWS; r++) paint(r, c, randomCell(Math.random, c)); }, 80);
+    for (let c = 0; c < COLS && alive; c++) {
       await T(450 + c * 230, 0.12); cols[c].classList.remove('spinning');
-      for (let r = 0; r < SIZE; r++) paint(r, c, res.first[r][c], true);
+      for (let r = 0; r < ROWS; r++) paint(r, c, res.first[r][c], true);
       audio.play('stop');
     }
     clearInterval(tick); if (!alive) return;
@@ -86,15 +86,20 @@ export function mount(root, ctx) {
 
     for (let i = 0; i < res.steps.length && alive; i++) { // tumbles
       const st = res.steps[i]; running += st.win;
-      setLadder(i, free); st.clusters.forEach((cl) => cl.cells.forEach(([r, c]) => cells[r][c].classList.add('win')));
+      const key = (r, c) => r * COLS + c, conv = new Set(st.converted.map(([r, c]) => key(r, c)));
+      const hit = new Set(st.wins.flatMap((w) => w.cells.map(([r, c]) => key(r, c))));
+      setLadder(i, free); hit.forEach((k) => cells[Math.floor(k / COLS)][k % COLS].classList.add('win'));
       board.classList.add('dimmed'); winEl.textContent = fmt(running);
       combo.hidden = false; combo.innerHTML = ''; combo.append(el('span', {}, `কম্বো ${fmt(i + 1)}`), el('b', {}, `+${fmt(st.win)}`), el('i', {}, `×${fmt(st.mult)}`));
       combo.classList.remove('pop'); void combo.offsetWidth; combo.classList.add('pop');
       audio.play(st.win >= stake * 3 ? 'big' : 'win'); await T(850);
-      st.clusters.forEach((cl) => cl.cells.forEach(([r, c]) => cells[r][c].classList.add('burst'))); await T(380);
+      hit.forEach((k) => cells[Math.floor(k / COLS)][k % COLS].classList.add(conv.has(k) ? 'flip' : 'burst')); await T(400);
       combo.hidden = true; board.classList.remove('dimmed');
-      st.next.forEach((row, r) => row.forEach((cell, c) => { if (cell !== st.grid[r][c]) paint(r, c, cell, true); else { cells[r][c].classList.remove('win', 'burst'); } }));
-      await T(480);
+      st.next.forEach((row, r) => row.forEach((cell, c) => {
+        if (cell === st.grid[r][c]) { cells[r][c].classList.remove('win'); return; }
+        paint(r, c, cell, !conv.has(key(r, c))); if (conv.has(key(r, c))) cells[r][c].classList.add('joker-in');
+      }));
+      await T(500);
     }
     if (!alive) return;
     if (res.scatter.count >= 3) { freeLeft += res.freeAward; audio.play('scatter'); freeBar.hidden = false; }
@@ -116,7 +121,11 @@ export function mount(root, ctx) {
   const sheet = (title, ...kids) => { const sh = el('div', { class: 'sheet', hidden: true }, el('div', { class: 'sheet-box' },
     el('div', { class: 'sheet-head' }, el('h2', {}, title), el('button', { class: 'btn', type: 'button', onclick: () => { sh.hidden = true; } }, 'বন্ধ করুন')), ...kids)); return sh; };
   const rulesSheet = sheet('কীভাবে জিতবেন',
-    el('p', {}, 'পাশাপাশি (ওপর-নিচ বা ডান-বাম) ৪টি বা তার বেশি একই তাস থাকলে জয়। জেতা তাসগুলো ফেটে যায়, ওপর থেকে নতুন তাস পড়ে, আর পরপর জিতলে মাল্টিপ্লায়ার ×১ → ×২ → ×৩ → ×৫ হয়। যেকোনো জায়গায় ৩টি স্ক্যাটার পড়লে ৮টি ফ্রি স্পিন পাবেন, যেখানে মাল্টিপ্লায়ার শুরু ×২ থেকে ×৮ পর্যন্ত।'), pay,
+    el('p', {}, '৫ রিল × ৪ সারি, মোট ১,০২৪ উপায়ে জেতা যায়। বাম দিকের প্রথম রিল থেকে ডানে পরপর অন্তত ৩টি রিলে একই তাস থাকলে জয়। একই রিলে কয়টা তাস আছে সেটাও জয়ের উপায় বাড়ায়।'),
+    el('p', {}, 'জেতা তাসগুলো ফেটে যায়, ওপর থেকে নতুন তাস পড়ে, আর পরপর জিতলে কম্বো মাল্টিপ্লায়ার ×১ → ×২ → ×৩ → ×৫ হয়। কোনো ধাপে জয় না হলে রাউন্ড শেষ, আর মাল্টিপ্লায়ার আবার ×১।'),
+    el('p', {}, 'মাঝের তিন রিলে (২, ৩, ৪) সোনালি তাস আসে। সোনালি তাস জয়ের অংশ হলে ফাটে না, জোকারে বদলে যায়। জোকার যেকোনো সাধারণ তাসের বদলে কাজ করে, স্ক্যাটার বাদে।'),
+    el('p', {}, 'যেকোনো জায়গায় ৩টি স্ক্যাটার পড়লে ১০টি ফ্রি স্পিন (৪টিতে ১২, ৫টিতে ১৪)। ফ্রি স্পিনে মাল্টিপ্লায়ার দ্বিগুণ: ×২ → ×৪ → ×৬ → ×১০। ফ্রি স্পিনে ৩টি স্ক্যাটারে আরও ৫টি।'),
+    pay,
     el('p', { class: 'muted' }, 'শুধু ভার্চুয়াল পয়েন্ট। স্পেস চেপেও স্পিন করা যায়।'));
   const histSheet = sheet('আগের রাউন্ডগুলো', histBox);
   const openSheet = (sh) => { rulesSheet.hidden = true; histSheet.hidden = true; sh.hidden = false; };

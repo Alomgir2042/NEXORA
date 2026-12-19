@@ -19,11 +19,11 @@ assert.match(view().textContent, /গেম লবি/); console.log('  ok home 
 for (const [h, re] of [['#/games', /কার্ডরাশ/], ['#/leaderboard', /লিডারবোর্ড/], ['#/profile', /প্রদর্শন নাম/], ['#/settings', /সাউন্ড ইফেক্ট/]]) { await go(h); assert.match(view().textContent, re); console.log('  ok route', h); }
 
 await go('#/play/cardrush');
-assert.equal(view().querySelectorAll('.cell').length, 25); assert.equal(view().querySelectorAll('.cell img, .cell svg').length, 25, 'every cell shows a card image'); console.log('  ok 5x5 board of card images rendered');
+assert.equal(view().querySelectorAll('.cell').length, 20); assert.equal(view().querySelectorAll('.cell img, .cell svg').length, 20, 'every cell shows a card image'); console.log('  ok 5x4 board of card images rendered');
 const bal = () => +[...w.document.getElementById('wallet').textContent].map((ch) => { const i = '০১২৩৪৫৬৭৮৯'.indexOf(ch); return i >= 0 ? i : /\d/.test(ch) ? ch : ''; }).join('');
 const before = bal();
 view().querySelector('.spinbtn').click(); await sleep(60);
-assert.ok(bal() <= before - 10 + 0, 'stake debited'); assert.ok(view().querySelector('.spinbtn').disabled, 'spin locked while spinning');
+assert.ok(bal() <= before - 100, 'stake debited'); assert.ok(view().querySelector('.spinbtn').disabled, 'spin locked while spinning');
 for (let i = 0; i < 80 && view().querySelector('.spinbtn').disabled; i++) await sleep(150);
 assert.ok(view().querySelectorAll('.history li:not(.empty)').length >= 1); assert.ok(!view().querySelector('.spinbtn').disabled);
 console.log('  ok spin round completed, balance', before, '->', bal());
